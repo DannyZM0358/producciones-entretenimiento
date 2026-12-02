@@ -1,0 +1,4 @@
+# Netlify publica sitio/, generado con: python3 construir.py
+[build]
+  publish = "sitio"
+  command = ""
