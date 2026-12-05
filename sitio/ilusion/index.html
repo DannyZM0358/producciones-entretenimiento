@@ -973,7 +973,7 @@ async function pdf(k,id){toast('Preparando PDF…');let J;try{J=await ensurePDF(
   try{
   if(k==='guion'||k==='guionlect'){const TEC=k==='guion';const d=new J({unit:'pt',format:'letter'}),W=612,H=792,L=108,R=72,TW=W-L-R;let y=0,pg=1;
     const FF=await pdfFonts();let SC='courier',UI='helvetica',DP='times',DPS='bold';if(FF){FF.forEach(f=>{d.addFileToVFS(f[0]+'.ttf',f[3]);d.addFont(f[0]+'.ttf',f[1],f[2]);});SC='CourierPrime';UI='Figtree';DP='YoungSerif';DPS='normal';}
-    const header=()=>{d.setFont(UI,'normal');d.setFontSize(8.5);d.setTextColor(130);d.text(pdfTxt((m.titulo||'')+'  ·  '+(TEC?'Guion técnico':'Guion de lectura')+'  ·  Rev. '+(r.n||'')),L,42);d.text(String(pg),W-R,42,{align:'right'});d.setDrawColor(215);d.setLineWidth(.5);d.line(L,50,W-R,50);d.setTextColor(20);};
+    const header=()=>{d.setFont(UI,'normal');d.setFontSize(8.5);d.setTextColor(130);d.text(pdfTxt((m.titulo||'')+'  ·  '+(TEC?'Guion técnico':'Guion de lectura')),L,42);d.text(String(pg),W-R,42,{align:'right'});d.setDrawColor(215);d.setLineWidth(.5);d.line(L,50,W-R,50);d.setTextColor(20);};
     const np=()=>{d.addPage();pg++;header();y=80;};
     {const cx=W/2;let cy=236;d.setFont(UI,'bold');d.setFontSize(9.5);d.setTextColor(120);d.text(TEC?'GUION TÉCNICO':'GUION DE LECTURA',cx,cy,{align:'center'});cy+=44;
       d.setFont(DP,DPS);d.setFontSize(34);d.setTextColor(20);d.splitTextToSize(pdfTxt(m.titulo||''),440).forEach(l=>{d.text(l,cx,cy,{align:'center'});cy+=38;});cy-=10;
