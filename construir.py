@@ -100,6 +100,7 @@ def main():
     for folder, route in SHOWS:
         build_show(folder, route)
     shutil.copyfile(os.path.join(P, 'portada.html'), os.path.join(N, 'index.html'))
+    shutil.copytree(os.path.join(P, 'fuentes'), os.path.join(N, 'fuentes'), dirs_exist_ok=True)  # tipografías de los PDF
     with open(os.path.join(N, '_headers'), 'w', encoding='utf-8') as f:
         f.write('/*\n  X-Frame-Options: DENY\n  X-Robots-Tag: noindex\n  Referrer-Policy: same-origin\n  X-Content-Type-Options: nosniff\n  Cache-Control: no-cache\n')
     print('Listo: sitio/index.html y sitio/_headers')
