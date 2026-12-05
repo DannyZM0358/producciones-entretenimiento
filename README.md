@@ -24,10 +24,10 @@ Netlify › Add new site › Import an existing project › GitHub › este repo
 
 ## Cómo guarda los datos
 
-- **Artefacto de Claude:** es la versión de trabajo de cada show. Guarda en el artefacto.
-- **Netlify:** cada persona guarda en su propio navegador («Guardado en este navegador»). No se comparte con el equipo ni llega al artefacto. Para mover cambios: «Show › Exportar › Respaldo» e «Importar respaldo».
-
-Si el equipo tiene que editar lo mismo desde Netlify, hace falta una base de datos compartida (por ejemplo, Supabase con usuarios).
+- **Sitio de Netlify:** guarda en Supabase (proyecto `producciones-entretenimiento`, tabla `public.shows`, una fila por show). Lo que se edita en un dispositivo aparece en los demás en unos 12 segundos. No hay usuarios: cualquiera con el enlace puede editar. Si dos personas guardan a la vez, entra el primer guardado y a la otra se le carga esa versión.
+- **Sin conexión:** los cambios quedan en el navegador y se suben al volver a abrir el show con internet.
+- **Historial:** Supabase guarda una copia de la versión anterior cada 10 minutos de edición, por 60 días (`privado.shows_historial`). Ver `supabase/shows.sql`.
+- **Artefacto de Claude:** guarda aparte, en el artefacto. No se sincroniza con el sitio. `fuente/<show>/data/show.json` solo es el contenido inicial si la fila aún no existe.
 
 ## Actualizar un show
 

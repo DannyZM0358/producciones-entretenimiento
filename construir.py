@@ -20,9 +20,23 @@ P = os.path.join(R, 'fuente')
 N = os.path.join(R, 'sitio')
 
 SHOWS = [
-    # carpeta, ruta en Netlify
+    # carpeta, ruta en Netlify (la ruta es también el id de la fila en Supabase)
     ('ilusion', 'ilusion'),
     ('la-mezcla-perfecta', 'la-mezcla-perfecta'),
+]
+
+# Supabase · proyecto producciones-entretenimiento. La clave publicable es pública por diseño;
+# el acceso lo limitan las políticas RLS de public.shows (ver supabase/shows.sql).
+SUPA_URL = 'https://airprepghhudokzlbmfy.supabase.co'
+SUPA_KEY = 'sb_publishable_SfjpK8OAo1F5HtDpujCxjg_GCFKIm3K'
+
+NUBE_PARCHES = [
+    ("shell();ensure();render();", "{NUBE}\nshell();ensure();render();"),
+    ("if(!ART){setSave('local');return;}", "if(!ART){NUBE.cambio();return;}"),
+    ("async function push(){clearTimeout(saveT);if(!ART||RO)return;", "async function push(){clearTimeout(saveT);if(!ART){NUBE.guardar();return;}if(RO)return;"),
+    (".then(j=>{if(j)adopt(j,'srv');", ".then(j=>{setTimeout(()=>NUBE.inicio(),0);if(j)adopt(j,'srv');"),
+    ("if(n<30)setTimeout(()=>wait(n+1),200);else setSave('local');", "if(n<30)setTimeout(()=>wait(n+1),200);"),
+    ("setSave(ART?(SST==='pend'?'pend':'ok'):'local')", "if(ART)setSave(SST==='pend'?'pend':'ok')"),
 ]
 
 SAVE_OLD = "async function saveFile(name,data){if(!DL){toast('Las descargas no están disponibles en esta vista');return;}"
@@ -60,7 +74,14 @@ def build_show(folder, route):
     if SAVE_OLD not in html:
         sys.exit('No se encontró saveFile en %s: revise el código antes de construir.' % folder)
     html = html.replace(SAVE_OLD, SAVE_NEW, 1)
-    html = html.replace("local:'Solo en este dispositivo'", "local:'Guardado en este navegador'", 1)
+    html = html.replace("local:'Solo en este dispositivo'", "local:'Conectando…'", 1)
+    html = html.replace("busy:'Otra persona guardó: recargue'", "busy:'Otra persona guardó: recargue'", 1)
+    nube = open(os.path.join(P, 'nube.js'), encoding='utf-8').read()
+    nube = nube.replace('__URL__', SUPA_URL).replace('__KEY__', SUPA_KEY).replace('__ID__', route)
+    for viejo, nuevo in NUBE_PARCHES:
+        if html.count(viejo) != 1:
+            sys.exit('Parche de guardado compartido no aplicable en %s: %s' % (folder, viejo[:50]))
+        html = html.replace(viejo, nuevo.replace('{NUBE}', nube), 1)
     i = html.rfind('</body>')
     if i < 0:
         sys.exit('Falta </body> en %s' % folder)

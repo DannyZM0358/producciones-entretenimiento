@@ -596,9 +596,9 @@ function castMatch(x){const parts=String(x||'').toUpperCase().replace(/\s*\(.*?\
 function personajesIn(s){const set=new Set();s.els.forEach(e=>{if(e.t==='personaje'&&e.x.trim())castMatch(e.x).forEach(id=>set.add(id));});return set;}
 
 /* ---------- guardado ---------- */
-function setSave(st){SST=st;const el=$('#save');if(!el)return;const T={ok:'Guardado',pend:'Cambios sin guardar',saving:'Guardando…',err:'No se pudo guardar',local:'Guardado en este navegador',ro:'Solo lectura',busy:'Otra persona guardó: recargue'};el.className='save '+st;el.innerHTML='<i></i><span class="hide-s">'+T[st]+'</span>';el.title=T[st];}
-function changed(){if(RO)return;S.savedAt=Date.now();try{localStorage.setItem(LK,JSON.stringify(S,rep));}catch(e){}if(!ART){setSave('local');return;}setSave('pend');clearTimeout(saveT);saveT=setTimeout(push,1600);}
-async function push(){clearTimeout(saveT);if(!ART||RO)return;if(saving){again=true;return;}saving=true;setSave('saving');
+function setSave(st){SST=st;const el=$('#save');if(!el)return;const T={ok:'Guardado',pend:'Cambios sin guardar',saving:'Guardando…',err:'No se pudo guardar',local:'Conectando…',ro:'Solo lectura',busy:'Otra persona guardó: recargue'};el.className='save '+st;el.innerHTML='<i></i><span class="hide-s">'+T[st]+'</span>';el.title=T[st];}
+function changed(){if(RO)return;S.savedAt=Date.now();try{localStorage.setItem(LK,JSON.stringify(S,rep));}catch(e){}if(!ART){NUBE.cambio();return;}setSave('pend');clearTimeout(saveT);saveT=setTimeout(push,1600);}
+async function push(){clearTimeout(saveT);if(!ART){NUBE.guardar();return;}if(RO)return;if(saving){again=true;return;}saving=true;setSave('saving');
   try{await ART.publish({'data/show.json':{content:JSON.stringify(S,rep),contentType:'application/json'}});setSave('ok');try{localStorage.removeItem(LK);}catch(e){}}
   catch(err){const c=err&&err.code;if(c==='not_granted'||c==='not_writer'){RO=true;setSave('ro');render();}else if(c==='conflict'){setSave('busy');}else if(c==='capability_disabled'||c==='capability_removed'){ART=null;setSave('local');}else setSave('err');}
   saving=false;if(again){again=false;push();}}
@@ -1256,15 +1256,38 @@ async function lzPdf(){toast('Preparando PDF…');let J;try{J=await ensurePDF();
     if(L.proy.length)AT({startY:d.lastAutoTable.finalY+16,head:[['Proyector','Modelo','Lúmenes','Tiro','Resolución','Superficie','Imagen','Lux','px/m']],body:L.proy.map(p=>{const c=lzProy(p);return [pdfTxt(p.n),pdfTxt(p.modelo||''),String(p.lm||''),String(p.throw||''),(p.rx||'')+' x '+(p.ry||''),pdfTxt(c?c.s.n:''),c&&c.w?r2(c.w)+' x '+r2(c.h)+' m':'',c&&c.lux?String(Math.round(c.lux)):'',c&&c.ppm?String(Math.round(c.ppm)):''];})});
     pdfFoot(d,pdfTxt(m.titulo+' · Luces y video mapping'));await saveFile(fname('Plano de luces'),d.output('arraybuffer'));}catch(e){console.error(e);toast('No se pudo generar el PDF');}}
 
+/* Guardado compartido en Supabase (solo en el sitio de Netlify). Una fila por show en public.shows. */
+const NUBE=(()=>{const URL_='https://airprepghhudokzlbmfy.supabase.co/rest/v1/shows',KEY='sb_publishable_SfjpK8OAo1F5HtDpujCxjg_GCFKIm3K',ID='ilusion',H={apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'};
+  let ver=null,sucio=false,guardando=false,otra=false,t=0,listo=false;
+  const req=(q,o)=>fetch(URL_+q,Object.assign({headers:Object.assign({},H,(o&&o.h)||{}),cache:'no-store'},o||{})).then(r=>r.ok?r.json():r.json().catch(()=>({})).then(b=>{throw Object.assign(new Error('nube'),{status:r.status,body:b});}));
+  const borrador=()=>{try{return JSON.parse(localStorage.getItem(LK)||'null');}catch(_){return null;}};
+  const limpia=()=>{try{localStorage.removeItem(LK);}catch(_){}};
+  function toma(row,aviso){ver=row.version;S=row.data;ensure();sucio=false;limpia();render();setSave('ok');if(aviso)toast(aviso);}
+  async function inicio(){try{const rows=await req('?id=eq.'+ID+'&select=data,version');
+      if(!rows.length){const r=await req('',{method:'POST',h:{Prefer:'return=representation'},body:JSON.stringify({id:ID,data:JSON.parse(JSON.stringify(S,rep))})}).catch(e=>{if(e.status===409)return null;throw e;});if(!r){listo=false;return inicio();}ver=r[0].version;limpia();setSave('ok');}
+      else{const row=rows[0],dr=borrador();ver=row.version;if(dr&&(dr.savedAt||0)>((row.data&&row.data.savedAt)||0)){sucio=true;listo=true;toast('Subiendo los cambios guardados en este dispositivo…');return guardar();}toma(row);}
+      listo=true;}catch(e){setSave('err');setTimeout(inicio,10000);}}
+  function cambio(){sucio=true;setSave('pend');clearTimeout(t);if(listo)t=setTimeout(guardar,1500);}
+  async function guardar(){clearTimeout(t);if(!listo||RO)return;if(guardando){otra=true;return;}guardando=true;setSave('saving');
+    try{const r=await req('?id=eq.'+ID+'&version=eq.'+ver+'&select=version',{method:'PATCH',h:{Prefer:'return=representation'},body:JSON.stringify({data:JSON.parse(JSON.stringify(S,rep))})});
+      if(r.length){ver=r[0].version;if(!otra){sucio=false;limpia();setSave('ok');}}
+      else{const rows=await req('?id=eq.'+ID+'&select=data,version');try{localStorage.setItem(LK+'-conflicto',JSON.stringify(S,rep));}catch(_){}otra=false;if(rows.length)toma(rows[0],'Alguien guardó desde otro dispositivo: se cargó esa versión y su último cambio no entró.');}
+    }catch(e){setSave('err');t=setTimeout(guardar,10000);}
+    guardando=false;if(otra){otra=false;guardar();}}
+  async function sondeo(){if(!listo||sucio||guardando||document.hidden)return;try{const v=await req('?id=eq.'+ID+'&select=version');if(v.length&&v[0].version>ver&&!sucio&&!guardando){const rows=await req('?id=eq.'+ID+'&select=data,version');if(rows.length&&!sucio&&!guardando)toma(rows[0]);}}catch(_){}}
+  setInterval(sondeo,12000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)sondeo();});
+  window.addEventListener('beforeunload',e=>{if(sucio){e.preventDefault();e.returnValue='';}});
+  return {inicio,cambio,guardar};})();
+
 shell();ensure();render();
 setInterval(()=>{const a=$('#cdTop');if(a)a.textContent=cdShort();const b=$('#cdBig');if(b)b.innerHTML=cdBig();},30000);
 function adopt(j,src){if(!j||!Array.isArray(j.segs))return false;if((j.savedAt||0)<=(S.savedAt||0)&&src!=='draft')return false;S=j;ensure();render();return true;}
-fetch('data/show.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null).then(j=>{if(j)adopt(j,'srv');
+fetch('data/show.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null).then(j=>{setTimeout(()=>NUBE.inicio(),0);if(j)adopt(j,'srv');
   let dr=null;try{dr=JSON.parse(localStorage.getItem(LK)||'null');}catch(_){}if(dr&&(dr.savedAt||0)>(S.savedAt||0)){adopt(dr,'draft');toast('Se recuperaron cambios que no se habían guardado');if(ART)changed();}FETCHED=true;if(MIGP&&ART){MIGP=false;changed();}});
 (function wait(n){if(window.claude&&typeof window.claude.use==='function'){
-  window.claude.use('artifact').then(a=>{ART=a||null;setSave(ART?(SST==='pend'?'pend':'ok'):'local');if(ART&&SST==='pend')changed();if(ART&&MIGP&&FETCHED){MIGP=false;changed();}}).catch(()=>{});
+  window.claude.use('artifact').then(a=>{ART=a||null;if(ART)setSave(SST==='pend'?'pend':'ok');if(ART&&SST==='pend')changed();if(ART&&MIGP&&FETCHED){MIGP=false;changed();}}).catch(()=>{});
   window.claude.use('downloads').then(d=>{DL=d||null;}).catch(()=>{});return;}
-  if(n<30)setTimeout(()=>wait(n+1),200);else setSave('local');})(0);
+  if(n<30)setTimeout(()=>wait(n+1),200);})(0);
 }
 
 </script>
