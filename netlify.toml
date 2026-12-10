@@ -2,3 +2,14 @@
 [build]
   publish = "sitio"
   command = ""
+
+# La Mezcla Perfecta pasó a llamarse EnFiesta2
+[[redirects]]
+  from = "/la-mezcla-perfecta"
+  to = "/enfiesta2/"
+  status = 301
+
+[[redirects]]
+  from = "/la-mezcla-perfecta/*"
+  to = "/enfiesta2/:splat"
+  status = 301

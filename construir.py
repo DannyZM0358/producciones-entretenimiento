@@ -22,7 +22,7 @@ N = os.path.join(R, 'sitio')
 SHOWS = [
     # carpeta, ruta en Netlify (la ruta es también el id de la fila en Supabase)
     ('ilusion', 'ilusion'),
-    ('la-mezcla-perfecta', 'la-mezcla-perfecta'),
+    ('enfiesta2', 'enfiesta2'),
 ]
 
 # Supabase · proyecto producciones-entretenimiento. La clave publicable es pública por diseño;

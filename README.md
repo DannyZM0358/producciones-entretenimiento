@@ -3,7 +3,7 @@
 Herramientas de producción de los shows del Departamento de Entretenimiento (Fiesta Resort & Club Vacacional, Puntarenas). La portada permite elegir el show y desde cada uno «← Producciones» vuelve a ella.
 
 - **ILUSIÓN** (`/ilusion/`): show navideño. Guion v4 completo en formato de libreto, escaleta por actos, dramatis personae, 124 cues con pie de GO y consola de llamado, plan de trabajo, llamados y lista de pistas.
-- **La Mezcla Perfecta** (`/la-mezcla-perfecta/`): show de variedades como programa de TV en vivo. Escaleta por bloques, guion, desglose, elenco, cues, plan de trabajo y llamados.
+- **EnFiesta2** (`/enfiesta2/`, antes La Mezcla Perfecta): show de variedades como programa de TV en vivo. Guion v1 con notas de dirección (salen en el guion técnico, no en el de lectura), escaleta por bloques, desglose, elenco, cues, plan de trabajo y llamados. La ruta vieja `/la-mezcla-perfecta/` redirige aquí.
 
 Cada herramienta exporta PDF: guion, escaleta, hoja de cues, desglose, hoja de llamado y, en ILUSIÓN, lista de pistas.
 
@@ -42,4 +42,4 @@ Copie su artefacto a `fuente/<carpeta>/`, agréguelo a `SHOWS` en `construir.py`
 ## Artefactos de origen
 
 - ILUSIÓN: https://claude.ai/artifact/NYMp3EM6uWagxZpCqEUKiC
-- La Mezcla Perfecta: https://claude.ai/artifact/S9phYQmF3L6cFkPDeuDbaM
+- EnFiesta2 (antes La Mezcla Perfecta): https://claude.ai/artifact/S9phYQmF3L6cFkPDeuDbaM
