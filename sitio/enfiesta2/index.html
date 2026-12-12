@@ -524,7 +524,9 @@ const rep=(k,v)=>k.charAt(0)==='_'?undefined:v;
 const clone=o=>JSON.parse(JSON.stringify(o,rep));
 
 /* ---------- catálogos ---------- */
-const DEPS={LX:{n:'Luces',c:'#C98A00'},SQ:{n:'Sonido',c:'#2F7FE0'},VQ:{n:'Pantalla',c:'#8E44AD'},MQ:{n:'Banda',c:'#D6336C'},CAM:{n:'Cámara',c:'#E03131'},ESC:{n:'Escenario',c:'#2B8A3E'}};
+/* Estándar de cues de las producciones (el mismo de ILUSIÓN). Al final, los departamentos propios de este show. */
+const DEPS={LX:{n:'Luces',c:'#C98A00'},SND:{n:'Sonido',c:'#2F7FE0'},SFX:{n:'Efecto en vivo',c:'#0B8C8C'},MIC:{n:'Micrófono',c:'#D6336C',sn:1},VIS:{n:'Visuales',c:'#8E44AD'},SEG:{n:'Seguidor',c:'#E8590C'},FX:{n:'Efectos',c:'#2B8A3E'},MUS:{n:'Música en vivo',c:'#A61E4D'},CAM:{n:'Cámara',c:'#495057'}};
+const DEP_OLD={SQ:'SND',VQ:'VIS',MQ:'MUS',ESC:'FX'};
 const DK=Object.keys(DEPS);
 const ET={accion:'Acción',personaje:'Personaje',dialogo:'Diálogo',acot:'Acotación',cue:'Cue',trans:'Transición',nota:'Nota de dirección'};
 const ETK=Object.keys(ET);
@@ -566,7 +568,7 @@ function ensure(){
   S.meta=S.meta||{};S.bloques=S.bloques||[];S.segs=S.segs||[];S.cast=S.cast||[];S.tasks=S.tasks||[];S.calls=S.calls||[];S.team=S.team||[];
   S.rev=S.rev||{actual:'r1',list:[{id:'r1',n:'Blanco',c:'#FFFFFF',fecha:todayISO(),nota:''}]};
   S.meta.pilares=S.meta.pilares||[];
-  S.segs.forEach(s=>{s.els=s.els||[];s.cast=s.cast||[];s.brk=s.brk||{};BRK.forEach(b=>{s.brk[b[0]]=s.brk[b[0]]||[];});});
+  S.segs.forEach(s=>{s.els=s.els||[];s.els.forEach(e=>{if(e.t==='cue'){if(DEP_OLD[e.dep])e.dep=DEP_OLD[e.dep];if(!DEPS[e.dep])e.dep='LX';}});s.cast=s.cast||[];s.brk=s.brk||{};BRK.forEach(b=>{s.brk[b[0]]=s.brk[b[0]]||[];});});
   norm();
 }
 function norm(){const bi=id=>{const i=S.bloques.findIndex(b=>b.id===id);return i<0?99:i;};
@@ -583,7 +585,7 @@ function calc(){
   const R=run(),first=R.length&&R[0].previo?0:1;let t=toMin(S.meta.horaPrimer||S.meta.hora||'20:00');if(t==null)t=20*60;
   const info={},cues=[],cnt={};let total=0,prev=0;
   R.forEach((s,i)=>{info[s.id]={num:i+first,start:t};t+=num(s.dur);if(s.previo)prev+=num(s.dur);else total+=num(s.dur);
-    s.els.forEach(e=>{if(e.t==='cue'){const d=e.dep||'LX';cnt[d]=(cnt[d]||0)+1;e._q=d+' '+cnt[d];cues.push({e,s,q:e._q,dep:d,start:info[s.id].start});}});});
+    s.els.forEach(e=>{if(e.t==='cue'){const d=e.dep||'LX';if(DEPS[d]&&DEPS[d].sn)e._q=d;else{cnt[d]=(cnt[d]||0)+1;e._q=d+' '+cnt[d];}cues.push({e,s,q:e._q,dep:d,start:info[s.id].start});}});});
   bank().forEach(s=>{info[s.id]={num:null,start:null};s.els.forEach(e=>{if(e.t==='cue')e._q=(e.dep||'LX')+' ·';});});
   return {info,cues,total,prev,end:t,start:toMin(S.meta.horaPrimer||'20:00')};
 }
