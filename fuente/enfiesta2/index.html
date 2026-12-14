@@ -587,7 +587,7 @@ function calc(){
   const R=run(),first=R.length&&R[0].previo?0:1;let t=toMin(S.meta.horaPrimer||S.meta.hora||'20:00');if(t==null)t=20*60;
   const info={},cues=[],cnt={},LOCK=!!(S.meta&&S.meta.cueLock),lb={},ls={};let total=0,prev=0;
   R.forEach((s,i)=>{info[s.id]={num:i+first,start:t};t+=num(s.dur);if(s.previo)prev+=num(s.dur);else total+=num(s.dur);
-    s.els.forEach(e=>{if(e.t==='cue'){const d=e.dep||'LX';if(DEPS[d]&&DEPS[d].sn)e._q=d;else if(LOCK){if(e.n){const mm=/^(\d+)([A-Z]*)$/.exec(String(e.n));lb[d]=mm?mm[1]:String(e.n);ls[d]=mm&&mm[2]?mm[2].charCodeAt(mm[2].length-1)-64:0;e._q=d+' '+e.n;}else{ls[d]=(ls[d]||0)+1;e._q=d+' '+(lb[d]||'0')+String.fromCharCode(64+Math.min(ls[d],26));}}else{cnt[d]=(cnt[d]||0)+1;e._q=d+' '+cnt[d];}cues.push({e,s,q:e._q,dep:d,start:info[s.id].start});}});});
+    s.els.forEach(e=>{if(e.t==='cue'){const d=e.dep||'LX';if(DEPS[d]&&DEPS[d].sn)e._q=d;else if(LOCK){if(e.n){const mm=/^(\d+(?:\.\d+)?)([A-Z]*)$/.exec(String(e.n));lb[d]=mm?mm[1]:String(e.n);ls[d]=mm&&mm[2]?mm[2].charCodeAt(mm[2].length-1)-64:0;e._q=d+' '+e.n;}else{ls[d]=(ls[d]||0)+1;e._q=d+' '+(lb[d]||'0')+String.fromCharCode(64+Math.min(ls[d],26));}}else{cnt[d]=(cnt[d]||0)+1;e._q=d+' '+cnt[d];}cues.push({e,s,q:e._q,dep:d,start:info[s.id].start});}});});
   bank().forEach(s=>{info[s.id]={num:null,start:null};s.els.forEach(e=>{if(e.t==='cue')e._q=(e.dep||'LX')+' ·';});});
   return {info,cues,total,prev,end:t,start:toMin(S.meta.horaPrimer||'20:00')};
 }
