@@ -91,6 +91,8 @@ def build_show(folder, route):
     with open(os.path.join(out, 'index.html'), 'w', encoding='utf-8') as f:
         f.write(html)
     shutil.copyfile(os.path.join(src_dir, 'data', 'show.json'), os.path.join(out, 'data', 'show.json'))
+    if os.path.isdir(os.path.join(src_dir, 'marca')):  # libro de marca y piezas de identidad del show
+        shutil.copytree(os.path.join(src_dir, 'marca'), os.path.join(out, 'marca'), dirs_exist_ok=True)
     data = json.load(open(os.path.join(src_dir, 'data', 'show.json'), encoding='utf-8'))
     print('Listo: sitio/%s/ (%d KB)' % (route, len(html) // 1024))
     return data
