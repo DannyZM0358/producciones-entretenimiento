@@ -469,7 +469,7 @@ input.in[type=date]::-webkit-date-and-time-value,input.in[type=time]::-webkit-da
 .gui:not(.ged) .insp .in,.gui:not(.ged) .insp .tg,.gui:not(.ged) .insp input,.gui:not(.ged) .insp section:last-child .btn{pointer-events:none}
 .gui:not(.ged) .insp .chipin,.gui:not(.ged) .insp .tg button{display:none}
 .gui:not(.ged) .row:focus-within .tx{background:none}
-.lectx{font-size:12.5px;font-weight:600;color:var(--mut);padding:0 8px;white-space:nowrap}
+.lectx{font-size:12.5px;font-weight:600;color:var(--mut);padding:0 8px;white-space:nowrap} #lpos{display:inline-block;max-width:44vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom} .gui.ged #lpos{max-width:30vw} .seg{scroll-margin-top:52px} .ni.on{box-shadow:inset 3px 0 0 var(--acc)} @media(max-width:720px){.lectx{display:none} #lpos{max-width:34vw} .gui.ged #lpos{max-width:24vw}}
 .gpdf{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.4);display:grid;place-items:center;padding:16px}
 .gpdfc{background:var(--panel);color:var(--ink);border-radius:14px;padding:18px;display:grid;gap:10px;width:min(420px,100%);box-shadow:0 20px 60px rgba(0,0,0,.3)}
 .gpdfc>b{font-size:16px}
@@ -653,8 +653,8 @@ function render(o){K=calc();renderTop();renderRail();const V=$('#view');
   $$('[data-keep]').forEach(e=>{SCR[e.getAttribute('data-keep')]=e.scrollTop;});SCR.view=V.scrollTop;
   const f={escaleta:vEsc,guion:vGui,desglose:vDsg,elenco:vEle,cues:vCue,produccion:vPrd,show:vShow,luces:vLuz}[U.v];V.className='view v-'+U.v;V.innerHTML=(RO?'<div class="ro-bar">Vista de solo lectura: los cambios no se guardan.</div>':'')+f();
   if(U.v==='guion')afterGui(o);
-  $$('[data-keep]').forEach(e=>{const k=e.getAttribute('data-keep');if(SCR[k]!=null)e.scrollTop=SCR[k];});if(!(o&&o.top))V.scrollTop=SCR.view||0;else V.scrollTop=0;
-  autoGrow();}
+  $$('[data-keep]').forEach(e=>{const k=e.getAttribute('data-keep');if(k==='desk'&&o&&o.scrollSeg)return;if(SCR[k]!=null)e.scrollTop=SCR[k];});if(!(o&&o.top))V.scrollTop=SCR.view||0;else V.scrollTop=0;
+  autoGrow();if(U.v==='guion'){navSee();spyHold();}}
 function autoGrow(){$$('textarea[data-grow]').forEach(t=>{t.style.height='auto';t.style.height=(t.scrollHeight+2)+'px';});}
 
 /* ---------- campos genéricos ---------- */
@@ -713,7 +713,7 @@ function gnav(){let h='';
   return h;}
 function ni(s){return '<button type="button" class="ni'+(U.seg===s.id?' on':'')+'" data-a="jump" data-s="'+s.id+'"><span class="n">'+(s.banco?'·':numOf(s))+'</span><span class="t">'+esc(s.t||'Sin título')+'</span><span class="d">'+(s.banco?'':num(s.dur)+'′')+'<i class="e" style="background:'+ESTC[s.estado]+'" title="'+esc(s.estado)+'"></i></span></button>';}
 function etb(){const cur=U.el&&findEl(U.el);const t=cur?cur.e.t:null;
-  let h='<div class="etb" role="toolbar" aria-label="Elementos del guion"><button class="btn sm ddl n" type="button" data-a="tgn">'+IC.menu+'Segmentos</button>';
+  let h='<div class="etb" role="toolbar" aria-label="Elementos del guion"><button class="btn sm ddl n" type="button" data-a="tgn">'+IC.menu+'<span id="lpos">'+esc(lposTxt())+'</span></button>';
   if(!U.ged)return h+'<span class="lectx">Modo lectura</span><span class="tl">'+(RO?'':'<button class="btn sm pri" type="button" data-l2="ged">Editar guion</button>')+'<button class="btn sm" type="button" data-l2="gpdf">'+IC.out+'PDF</button><button class="btn sm ddl i" type="button" data-a="tgi">'+IC.inf+'</button></span></div>';
   h+=ETK.map((k,i)=>'<button type="button" class="et'+(t===k?' on':'')+'" data-a="etype" data-t="'+k+'" title="'+ET[k]+' · Ctrl+'+(i+1)+'">'+ET[k]+'<kbd>'+(i+1)+'</kbd></button>').join('');
   if(t==='cue'){h+='<span class="sep"></span>'+DK.map(d=>'<button type="button" class="dq'+(cur.e.dep===d?' on':'')+'" style="--dc:'+DEPS[d].c+'" data-a="qdep" data-d="'+d+'" title="'+DEPS[d].n+'">'+d+'</button>').join('');}
@@ -747,6 +747,24 @@ function insp(){const s=segById(U.seg);if(!s)return '<p class="mut">Elija un seg
   h+='<section><b>Cues del segmento</b><div class="qcount">'+(Object.keys(qs).length?DK.filter(d=>qs[d]).map(d=>'<span class="qbadge" style="--dc:'+DEPS[d].c+'">'+d+' × '+qs[d]+'</span>').join(''):'<span class="faint" style="font-size:12px">Sin cues</span>')+'</div></section>';
   if(!RO)h+='<section style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" type="button" data-a="tbank" data-s="'+s.id+'">'+(s.banco?'Pasar a la escaleta':'Mover al banco')+'</button><button class="btn sm" type="button" data-a="dupseg" data-s="'+s.id+'">Duplicar</button><button class="btn sm" type="button" data-a="delseg" data-s="'+s.id+'" style="color:var(--bad)">Eliminar</button></section>';
   return h;}
+/* seguir la lectura: el segmento que se está leyendo manda en el navegador y en el inspector */
+let SPYH=null,SPYR=0;
+function lposTxt(){const s=segById(U.seg);return s?(s.banco?'':numOf(s)+' · ')+(s.t||'Sin título'):'Segmentos';}
+function spyHold(){const d=$('#desk');SPYH=d?d.scrollTop:null;}
+function navSee(){const g=$('.gnav'),b=g&&$('.ni.on',g);if(!b)return;const gr=g.getBoundingClientRect(),br=b.getBoundingClientRect(),m=64;if(br.top<gr.top+m)g.scrollTop-=gr.top+m-br.top;else if(br.bottom>gr.bottom-m)g.scrollTop+=br.bottom-(gr.bottom-m);}
+function setSeg(id){if(U.seg===id||!segById(id))return;U.seg=id;
+  $$('.seg.cur,.sh.cur').forEach(x=>x.classList.remove('cur'));const sg=$('#s-'+id);if(sg){sg.classList.add('cur');const h=$('.sh',sg);if(h)h.classList.add('cur');}
+  $$('.gnav .ni').forEach(b=>b.classList.toggle('on',b.getAttribute('data-s')===id));
+  const ip=$('#insp');if(ip)ip.innerHTML=insp();const lp=$('#lpos');if(lp)lp.textContent=lposTxt();autoGrow();navSee();}
+function spy(){SPYR=0;if(U.v!=='guion')return;const d=$('#desk');if(!d)return;
+  if(SPYH!=null){if(Math.abs(d.scrollTop-SPYH)<3)return;SPYH=null;}
+  const a=document.activeElement,dr=d.getBoundingClientRect();if(a&&a.closest&&a.closest('#insp')&&a.matches('input,textarea,select'))return;
+  const tx=a&&a.closest&&a.closest('#paper .tx');if(tx){const r=tx.getBoundingClientRect();if(r.bottom>dr.top&&r.top<dr.bottom){const sg=tx.closest('.seg');if(sg)setSeg(sg.getAttribute('data-seg'));return;}}
+  const tb=$('.etb'),line=dr.top+(tb?tb.offsetHeight:0)+Math.min(160,dr.height*.3);let id=null;
+  for(const sg of $$('#paper .seg')){if(sg.getBoundingClientRect().top<=line)id=sg.getAttribute('data-seg');else break;}
+  if(!id){const f=$('#paper .seg');id=f&&f.getAttribute('data-seg');}
+  if(id)setSeg(id);}
+document.addEventListener('scroll',e=>{if(e.target&&e.target.id==='desk'&&!SPYR)SPYR=requestAnimationFrame(spy);},true);
 function afterGui(o){const p=$('#paper');if(!p)return;
   if(o&&o.focus){focusEl(o.focus,o.off==null?Infinity:o.off);}
   else if(o&&o.scrollSeg){const t=$('#s-'+o.scrollSeg);if(t)t.scrollIntoView({block:'start'});}}
@@ -997,7 +1015,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t
   case 'opens':{const s=segById(sid);if(!s)return;U.seg=sid;U.sn=false;const el=t.getAttribute('data-el');U.v='guion';try{history.replaceState(null,'','#guion');localStorage.setItem('enf2-view','guion');}catch(_){}render(el?{focus:el,off:Infinity}:{scrollSeg:sid,top:true});break;}
   case 'addseg':{const s=newSeg(t.getAttribute('data-b'));mutate(()=>{const col=t.getAttribute('data-b');let last=-1;S.segs.forEach((x,k)=>{if(col==='__bank'?x.banco:(!x.banco&&x.bloque===col))last=k;});S.segs.splice(last<0?S.segs.length:last+1,0,s);});U.seg=s.id;go('guion',{scrollSeg:s.id});toast('Segmento nuevo: póngale título en el inspector');break;}
   case 'mv':moveSeg(sid,+t.getAttribute('data-d'));break;
-  case 'jump':U.seg=sid;U.sn=false;rerenderPaper();{const x=$('#s-'+sid);if(x)x.scrollIntoView({block:'start'});}$('#gui').classList.remove('sn');break;
+  case 'jump':U.seg=sid;U.sn=false;rerenderPaper();{const x=$('#s-'+sid);if(x)x.scrollIntoView({block:'start'});}$('#gui').classList.remove('sn');navSee();spyHold();break;
   case 'pick':U.seg=sid;$$('.seg.cur,.sh.cur').forEach(x=>x.classList.remove('cur'));t.classList.add('cur');t.parentNode.classList.add('cur');$('#insp').innerHTML=insp();$('.gnav').innerHTML=gnav();autoGrow();if(innerWidth<=1240){U.si=true;$('#gui').classList.add('si');}break;
   case 'tgn':U.sn=!U.sn;$('#gui').classList.toggle('sn',U.sn);break;
   case 'tgi':U.si=!U.si;$('#gui').classList.toggle('si',U.si);break;
@@ -1081,7 +1099,7 @@ document.addEventListener('keydown',e=>{
 document.addEventListener('input',e=>{const tx=e.target.closest&&e.target.closest('.tx');if(tx){const row=tx.closest('.row'),f=findEl(row.getAttribute('data-el'));if(!f)return;f.e.x=txText(tx);markRev(f.e,row);if(f.s.estado==='Por escribir'){f.s.estado='En escritura';}changed();if(f.e.t==='personaje')sugShow(tx,f.e);else sugHide();return;}
   if(e.target.matches&&e.target.matches('textarea[data-grow]')){const t=e.target;t.style.height='auto';t.style.height=(t.scrollHeight+2)+'px';}});
 document.addEventListener('focusin',e=>{const tx=e.target.closest&&e.target.closest('.tx');if(!tx)return;const row=tx.closest('.row'),id=row.getAttribute('data-el'),f=findEl(id);if(!f)return;const was=U.el;U.el=id;
-  if(U.seg!==f.s.id){U.seg=f.s.id;$$('.seg.cur,.sh.cur').forEach(x=>x.classList.remove('cur'));const sg=$('#s-'+f.s.id);if(sg){sg.classList.add('cur');$('.sh',sg).classList.add('cur');}$('#insp').innerHTML=insp();$('.gnav').innerHTML=gnav();autoGrow();}
+  if(U.seg!==f.s.id){U.seg=f.s.id;$$('.seg.cur,.sh.cur').forEach(x=>x.classList.remove('cur'));const sg=$('#s-'+f.s.id);if(sg){sg.classList.add('cur');$('.sh',sg).classList.add('cur');}$('#insp').innerHTML=insp();$('.gnav').innerHTML=gnav();autoGrow();navSee();}
   if(was!==id){const tb=$('.etb');if(tb)tb.outerHTML=etb();}});
 document.addEventListener('focusout',e=>{const tx=e.target.closest&&e.target.closest('.tx');if(!tx)return;setTimeout(()=>{if(!document.activeElement||!document.activeElement.closest||!document.activeElement.closest('.tx'))sugHide();},150);
   const row=tx.closest('.row'),f=findEl(row&&row.getAttribute('data-el'));if(!f)return;let nx=f.e.x;if((f.e.t==='personaje'||f.e.t==='trans'))nx=nx.toUpperCase();if(f.e.t==='acot'&&nx.trim()&&!/^\(.*\)$/.test(nx.trim()))nx='('+nx.trim()+')';if(nx!==f.e.x){f.e.x=nx;if(tx.isConnected&&document.activeElement!==tx)tx.textContent=nx;changed();}});
