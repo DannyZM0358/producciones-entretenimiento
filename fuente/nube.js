@@ -19,4 +19,5 @@ const NUBE=(()=>{const URL_='__URL__/rest/v1/shows',KEY='__KEY__',ID='__ID__',H=
   async function sondeo(){if(!listo||sucio||guardando||document.hidden)return;try{const v=await req('?id=eq.'+ID+'&select=version');if(v.length&&v[0].version>ver&&!sucio&&!guardando){const rows=await req('?id=eq.'+ID+'&select=data,version');if(rows.length&&!sucio&&!guardando)toma(rows[0]);}}catch(_){}}
   setInterval(sondeo,12000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)sondeo();});
   window.addEventListener('beforeunload',e=>{if(sucio){e.preventDefault();e.returnValue='';}});
-  return {inicio,cambio,guardar};})();
+  async function revision(rid){const r=await fetch('__URL__/rest/v1/shows_revisiones?show_id=eq.'+ID+'&rev_id=eq.'+encodeURIComponent(rid)+'&select=data',{headers:H,cache:'no-store'});if(!r.ok)return null;const j=await r.json();return j.length?j[0].data:null;}
+  return {inicio,cambio,guardar,revision};})();

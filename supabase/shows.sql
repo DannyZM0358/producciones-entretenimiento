@@ -18,3 +18,7 @@ create policy "editar shows" on public.shows for update to anon, authenticated u
 -- Para agregar un show nuevo: ampliar el check de id y sumarlo a SHOWS en construir.py.
 -- Restaurar una versión: update public.shows set data = (select data from privado.shows_historial where n = <n>) where id = '<show>';
 -- 10 dic 2026: La Mezcla Perfecta pasó a llamarse EnFiesta2 (fila 'enfiesta2'). La fila 'la-mezcla-perfecta' queda como archivo de la escaleta v2.
+-- 19 dic 2026: archivo de revisiones emitidas (solo lectura desde el sitio).
+-- public.shows_revisiones guarda el show tal como quedó cada revisión del guion al emitirse la siguiente.
+-- Lo llena el disparador archivar_revision (cuando cambia data->rev->actual); no tiene permisos de edición ni de borrado.
+-- Las revisiones Blanco a Verde de EnFiesta2 se cargaron desde privado.shows_historial (filas 26, 30, 33, 41 y 55).
