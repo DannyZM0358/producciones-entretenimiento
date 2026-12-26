@@ -1056,14 +1056,14 @@ async function pdf(k,id){toast('Preparando PDF…');let J;try{J=await ensurePDF(
   }catch(e){console.error(e);toast('No se pudo generar el PDF');}}
 
 /* ===================== CÉDULA 6 · ORQUESTA ===================== */
-/* El guion de la orquesta sale del guion: cues de Música en vivo (MUS) y los de otros departamentos que lleven canción (can) u orq:true. Campos de canción en el cue: can, art, frag, prov ('prov' = provisional), hab y habArt (canción habitual), mk ('remate' o 'chac'). */
+/* El guion de la orquesta sale del guion: cues de Música en vivo (MUS) y los de otros departamentos que lleven canción (can) u orq:true. Las canciones de Sonido (SND) van desde cabina y no entran. Campos de canción en el cue: can, art, frag, prov ('prov' = provisional), hab y habArt (canción habitual), mk ('remate' o 'chac'). */
 IC.orq='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>';
 if(!VIEWS.some(v=>v[0]==='orquesta'))VIEWS.splice(VIEWS.findIndex(v=>v[0]==='guion')+1,0,['orquesta','Cédula 6','orq']);
 try{const h=location.hash.slice(1);if(h==='orquesta'||(!h&&localStorage.getItem('enf2-view')==='orquesta'))U.v='orquesta';}catch(_){}
 U.oqF=U.oqF||'all';U.oqEd=null;
 const OQT={can:'Canción',boo:'Boogie',rem:'Remate de Danielito',chac:'El Chacalito',otr:'Entrada musical'};
 const OQF=[['all','Todo'],['can','Canciones'],['boo','Boogies'],['rem','Remates de Danielito'],['chac','El Chacalito'],['otr','Otras entradas']];
-function oqIn(c){const e=c.e;return !e.omit&&(c.dep==='MUS'||!!e.can||!!e.orq);}
+function oqIn(c){const e=c.e;return !e.omit&&(c.dep==='MUS'||(!!e.can&&c.dep!=='SND')||!!e.orq);}
 function oqKind(e){if(e.mk==='remate')return 'rem';if(e.mk==='chac')return 'chac';if((e.can&&/mentiroso|ilari/i.test(e.can))||/^boogie/i.test(e.x||''))return 'boo';if(e.can)return 'can';return 'otr';}
 function oqList(){K=K||calc();return K.cues.filter(oqIn).map(c=>Object.assign({k:oqKind(c.e)},c));}
 function oqPie(s,e){const i=s.els.indexOf(e);for(let k=i-1;k>=0;k--){const x=s.els[k];
